@@ -1,3 +1,5 @@
+import os
+
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -12,4 +14,14 @@ SCHEMA_PATH = DATA_DIR / "schema.sql"
 
 EVALUATION_PATH = (
     ROOT / "evaluation" / "questions.json"
+)
+
+EMBEDDING_MODEL = os.getenv(
+    "EMBEDDING_MODEL",
+    "sentence-transformers/all-MiniLM-L6-v2"
+)
+
+EMBEDDING_DEVICE = os.getenv(
+    "EMBEDDING_DEVICE",
+    "cpu"
 )
