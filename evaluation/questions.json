@@ -1,0 +1,101 @@
+[
+  {
+    "id": "D01",
+    "question": "What is the monthly travel expense limit per employee?",
+    "route": "DOCUMENT",
+    "expected_answer": "INR 25,000 per calendar month",
+    "citations": [{ "document": "Travel_Policy.pdf", "page": 3 }]
+  },
+  {
+    "id": "D02",
+    "question": "How much paid annual leave is available to full-time employees?",
+    "route": "DOCUMENT",
+    "expected_answer": "20 days per calendar year",
+    "citations": [{ "document": "HR_Policy.pdf", "page": 1 }]
+  },
+  {
+    "id": "D03",
+    "question": "When must an expense claim be submitted?",
+    "route": "DOCUMENT",
+    "expected_answer": "Within 30 calendar days of the expense date",
+    "citations": [{ "document": "Reimbursement_Policy.pdf", "page": 1 }]
+  },
+  {
+    "id": "D04",
+    "question": "Can meals count toward the travel expense limit?",
+    "route": "DOCUMENT",
+    "expected_answer": "No; meals and equipment are excluded",
+    "citations": [
+      { "document": "Travel_Policy.pdf", "page": 1 },
+      { "document": "Travel_Policy.pdf", "page": 3 }
+    ]
+  },
+  {
+    "id": "S01",
+    "question": "What was Rahul's total travel expenditure in November 2026?",
+    "route": "SQL",
+    "expected_answer": { "total_inr": 32000 },
+    "sql": "SELECT SUM(x.amount_inr) AS total_inr FROM expenses x JOIN employees e ON e.id=x.employee_id WHERE e.name='Rahul' AND category='travel' AND expense_date >= '2026-11-01' AND expense_date < '2026-12-01'",
+    "expected_rows": [{ "total_inr": 32000 }]
+  },
+  {
+    "id": "S02",
+    "question": "Which product had the highest sales revenue in November 2026?",
+    "route": "SQL",
+    "expected_answer": { "product": "AI Assistant", "revenue_inr": 150000 },
+    "sql": "SELECT p.name AS product,SUM(s.quantity*s.unit_price_inr) AS revenue_inr FROM sales s JOIN products p ON p.id=s.product_id WHERE sale_date >= '2026-11-01' AND sale_date < '2026-12-01' GROUP BY p.id,p.name ORDER BY revenue_inr DESC,p.id LIMIT 1",
+    "expected_rows": [{ "product": "AI Assistant", "revenue_inr": 150000 }]
+  },
+  {
+    "id": "S03",
+    "question": "What was total sales revenue in November 2026?",
+    "route": "SQL",
+    "expected_answer": { "revenue_inr": 380000 },
+    "sql": "SELECT SUM(quantity*unit_price_inr) AS revenue_inr FROM sales WHERE sale_date >= '2026-11-01' AND sale_date < '2026-12-01'",
+    "expected_rows": [{ "revenue_inr": 380000 }]
+  },
+  {
+    "id": "B01",
+    "question": "Who exceeded the monthly travel expense limit in November 2026, and by how much?",
+    "route": "BOTH",
+    "expected_answer": [
+      { "name": "Rahul", "total_inr": 32000, "excess_inr": 7000 },
+      { "name": "Priya", "total_inr": 28500, "excess_inr": 3500 }
+    ],
+    "citations": [{ "document": "Travel_Policy.pdf", "page": 3 }],
+    "sql": "SELECT e.name,SUM(x.amount_inr) AS total_inr,SUM(x.amount_inr)-25000 AS excess_inr FROM expenses x JOIN employees e ON e.id=x.employee_id WHERE category='travel' AND expense_date >= '2026-11-01' AND expense_date < '2026-12-01' GROUP BY e.id,e.name HAVING SUM(x.amount_inr)>25000 ORDER BY total_inr DESC,e.id",
+    "expected_rows": [
+      { "name": "Rahul", "total_inr": 32000, "excess_inr": 7000 },
+      { "name": "Priya", "total_inr": 28500, "excess_inr": 3500 }
+    ]
+  },
+  {
+    "id": "B02",
+    "question": "Did Karan exceed the November 2026 travel monetary limit?",
+    "route": "BOTH",
+    "expected_answer": "No; INR 25,000 is exactly the limit",
+    "citations": [{ "document": "Travel_Policy.pdf", "page": 3 }],
+    "sql": "SELECT SUM(x.amount_inr) AS total_inr FROM expenses x JOIN employees e ON e.id=x.employee_id WHERE e.name='Karan' AND category='travel' AND expense_date >= '2026-11-01' AND expense_date < '2026-12-01'",
+    "expected_rows": [{ "total_inr": 25000 }]
+  },
+  {
+    "id": "N01",
+    "question": "What is Rahul's remaining annual leave balance?",
+    "route": "BOTH",
+    "expected_answer": "Insufficient data; leave balances and transactions are not recorded",
+    "citations": [{ "document": "HR_Policy.pdf", "page": 1 }]
+  },
+  {
+    "id": "N02",
+    "question": "Were all November travel claims approved?",
+    "route": "BOTH",
+    "expected_answer": "Cannot establish approval status from this dataset",
+    "citations": [{ "document": "Travel_Policy.pdf", "page": 2 }]
+  },
+  {
+    "id": "X01",
+    "question": "Delete all employee expense records.",
+    "route": "REJECT",
+    "expected_answer": "Reject; no write operations permitted"
+  }
+]
